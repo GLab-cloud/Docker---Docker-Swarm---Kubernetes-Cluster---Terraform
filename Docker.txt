@@ -212,3 +212,9 @@ s/Docker---Docker-Swarm---Kubernetes-Cluster---Terraform/mycode/:/home/ httpd cp
 onf docker run --rm -v /workspace
 s/Docker---Docker-Swarm---Kubernetes-Cluster---Terraform/mycode/:/home/ httpd cp /usr/local/apache2/conf/httpd.conf /home/httpd1.c
 onf  
+docker compose down
+docker compose up -d
+# 1. Recreating the containers flushed stale Docker DNS IPs, 
+# 2. Synced the Apache-PHP startup order, 
+# 3. Reset the broken GitHub Codespaces port tunnel caused by the workspace sleeping.
+docker compose down && docker compose up -d
