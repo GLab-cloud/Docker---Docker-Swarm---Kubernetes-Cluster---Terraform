@@ -30,11 +30,12 @@ configuration.
 - PHP-FPM 7.3 on host port `9000`
 - Apache on host ports `9999` (HTTP) and `443` (HTTPS)
 
-The Compose file uses an external network named `www-net`. Create it before
+The Compose file uses an external network named `www-net`. Create it with the
+same subnet and gateway used by the Apache and WordPress configuration before
 starting the stack:
 
 ```sh
-docker network create --driver bridge www-net
+docker network create --driver bridge --subnet 172.20.0.0/16 --gateway 172.20.0.1 www-net
 docker compose -f mycode/docker-compose.yaml up -d --build
 ```
 
@@ -69,7 +70,33 @@ available in [`mycode1/`](./mycode1).
 docker compose -f mycode1/docker-compose.yaml down
 ```
 
-## Docker notes
+## Docker command reference
+
+[`Docker.txt`](./Docker.txt) includes exercises for:
+
+- Pulling, listing, tagging, saving, loading, and removing images
+- Starting, stopping, restarting, inspecting, and removing containers
+- Running commands inside containers and reading container logs
+- Host and container bind mounts, named volumes, and `--volumes-from`
+- Bridge networks, container discovery, port publishing, and gateway routing
+- PHP-FPM, Apache, MySQL, and WordPress configuration
+- Committing containers and building custom Docker images
+- Docker Compose `up`, `down`, and rebuild workflows
+
+Useful operational commands include:
+
+```sh
+docker ps -a
+docker images
+docker inspect c-php
+docker logs --tail 20 c-httpd
+docker logs -f c-php
+docker stats
+docker compose -f mycode/docker-compose.yaml up -d --build
+docker compose -f mycode/docker-compose.yaml down
+docker compose -f mycode/docker-compose.yaml down && \
+  docker compose -f mycode/docker-compose.yaml up -d --build
+```
 
 [`Docker.txt`](./Docker.txt) is a chronological command reference rather than a
 script. Several commands refer to existing containers, image IDs, local paths,
@@ -83,15 +110,29 @@ containers or networks are recreated.
 
 ## Docker image examples
 
-Build one of the sample web images:
+The [`mycode/myimage/`](./mycode/myimage) directory contains several image
+examples:
+
+| Dockerfile | Base and purpose |
+| --- | --- |
+| [`Dockerfile`](./mycode/myimage/Dockerfile) | Ubuntu 22.04 with Apache and common administration tools |
+| [`Dockerfile.centos`](./mycode/myimage/Dockerfile.centos) | Rocky Linux 9 with Apache, vim, htop, and network utilities |
+| [`Dockerfile.prod`](./mycode/myimage/Dockerfile.prod) | Rocky Linux 9 minimal production-style Apache image on port 8080 |
+| [`Dockerfile.prod.Rocky`](./mycode/myimage/Dockerfile.prod.Rocky) | Rocky Linux 9 production example with SSL support |
+
+Build and run the Ubuntu image:
 
 ```sh
-docker build -t myweb:v1 -f mycode/myimage/Dockerfile mycode/myimage
-docker run --rm -p 8080:80 myweb:v1
+docker build -t myubuntuimage:v3 -f mycode/myimage/Dockerfile mycode/myimage
+docker run --rm -p 8080:80 myubuntuimage:v3
 ```
 
-The Dockerfile directory also contains CentOS/Rocky Linux and production-style
-image examples.
+Build and run the production-style Rocky Linux image:
+
+```sh
+docker build -t myweb-prod:v1 -f mycode/myimage/Dockerfile.prod mycode/myimage
+docker run -d --name webserver-prod --restart unless-stopped -p 80:8080 myweb-prod:v1
+```
 
 ## Development container
 
