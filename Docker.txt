@@ -218,3 +218,9 @@ docker compose up -d
 # 2. Synced the Apache-PHP startup order, 
 # 3. Reset the broken GitHub Codespaces port tunnel caused by the workspace sleeping.
 docker compose down && docker compose up -d
+docker system prune -a --volumes -f
+docker compose pull
+docker compose up -d
+Remove corrupted old images/cache and pull clean images from Docker Hub.rm -f index.html
+gh release download 6.2.1 -R joomla/joomla-cms -p "*Full_Package.zip"
+unzip -q Joomla_6.2.1-Stable-Full_Package.zip && rm Joomla_6.2.1-Stable-Full_Package.zip
