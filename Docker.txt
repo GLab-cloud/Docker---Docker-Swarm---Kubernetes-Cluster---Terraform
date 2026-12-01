@@ -224,3 +224,12 @@ docker compose up -d
 Remove corrupted old images/cache and pull clean images from Docker Hub.rm -f index.html
 gh release download 6.2.1 -R joomla/joomla-cms -p "*Full_Package.zip"
 unzip -q Joomla_6.2.1-Stable-Full_Package.zip && rm Joomla_6.2.1-Stable-Full_Package.zip
+docker network inspect mycode1_my-network --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}'
+# Docker compose build --no-cache - PHP old version from cache
+docker compose build --no-cache && docker compose up -d --force-recreate
+docker exec -it php-product chown -R www-data:www-data /home/sites/site1
+docker exec -it php-product chmod -R 755 /home/sites/site1
+sudo chmod -R 777 /workspaces/Docker---Docker-Swarm---Kubernetes-Cluster---Terraform/mycode1/sites/site1
+# CORS err: CORS - add .ini to php-product container  - for all PHP file can read the domain ServerName: "squalid-orb-5rg9596795wcpx7w-9999.app.github.dev"
+docker exec -i php-product bash -c "echo '<?php \$_SERVER[\"HTTP_HOST\"] = \"squalid-orb-5rg9596795wcpx7w-9999.app.github.dev\"; \$_SERVER[\"HTTPS\"] = \"on\";' > /usr/local/etc/php/fix_host.php && echo 'auto_prepend_file = /usr/local/etc/php/fix_host.php' > /usr/local/etc/php/conf.d/fix_host.ini"
+docker restart php-product c-httpd1
