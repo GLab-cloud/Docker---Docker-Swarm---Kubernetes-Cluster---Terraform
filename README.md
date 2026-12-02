@@ -1,123 +1,122 @@
 # Docker, Docker Swarm, Kubernetes, and Terraform
 
-Hands-on notes and container examples for Docker, with learning material for
-the surrounding Docker Swarm, Kubernetes, and Terraform ecosystem.
+A hands-on Docker workspace covering images, containers, volumes, networks,
+Apache, PHP-FPM, MySQL, WordPress, Compose, and custom Dockerfiles. The
+`Docker.txt` command log also records Docker and orchestration experiments.
+
+> This is a learning repository. Docker Swarm and Kubernetes manifests and
+> Terraform configuration are not included at present.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| [`Docker.txt`](./Docker.txt) | Command log for Docker images, containers, volumes, networks, Apache, PHP-FPM, MySQL, and WordPress |
-| [`network.md`](./network.md) | Docker network inspection notes and topology snapshots |
-| [`mycode/`](./mycode) | First Compose example: Apache, PHP-FPM, MySQL, and WordPress files |
-| [`mycode1/`](./mycode1) | Second Compose example: Apache, PHP-FPM, MySQL, and a small PHP site |
-| [`mycode/myimage/`](./mycode/myimage) | Dockerfile and web-image examples |
-| [`myimage.tar`](./myimage.tar) | Saved Docker image for `docker save`/`docker load` exercises |
+| [`Docker.txt`](./Docker.txt) | Chronological Docker command reference |
+| [`network.md`](./network.md) | Docker network notes and topology snapshots |
+| [`mycode/`](./mycode) | WordPress stack: Apache, PHP-FPM, MySQL, and WordPress |
+| [`mycode1/`](./mycode1) | PHP site stack: Apache, PHP-FPM, MySQL, and site files |
+| [`mycode/myimage/`](./mycode/myimage) | Ubuntu and Rocky Linux Dockerfile examples |
 | [`data/`](./data) | Sample bind-mount content |
 | [`.devcontainer/`](./.devcontainer) | VS Code development-container configuration |
 
-This repository is primarily a learning workspace. It does not currently contain
-Docker Swarm stack files, Kubernetes manifests or Helm charts, or Terraform
-configuration.
+## Prerequisites
 
-## Compose examples
+- Docker Engine or Docker Desktop
+- Docker Compose v2 (`docker compose`)
+- A Linux shell or the included VS Code development container
+- Free host ports `9999`, `443`, `9000`, `3306`, or `3307` as required
 
-### Example 1: Apache, PHP-FPM, and MySQL
+Check Docker before starting:
 
-[`mycode/docker-compose.yaml`](./mycode/docker-compose.yaml) starts:
+```sh
+docker version
+docker compose version
+```
 
-- MySQL 8.0.33 on host port `3306`
-- PHP-FPM 7.3 on host port `9000`
-- Apache on host ports `9999` (HTTP) and `443` (HTTPS)
+## Quick start: WordPress stack
 
-The Compose file uses an external network named `www-net`. Create it with the
-same subnet and gateway used by the Apache and WordPress configuration before
-starting the stack:
+The [`mycode/docker-compose.yaml`](./mycode/docker-compose.yaml) stack uses an
+existing external network named `www-net`.
 
 ```sh
 docker network create --driver bridge --subnet 172.20.0.0/16 --gateway 172.20.0.1 www-net
 docker compose -f mycode/docker-compose.yaml up -d --build
 ```
 
-Open `http://localhost:9999/`. Stop and remove the containers with:
+The command creates or starts:
+
+- MySQL 8.0.33 on host port `3306`
+- PHP-FPM 7.3 on host port `9000`
+- Apache on host ports `9999` and `443`
+- The WordPress document root at `mycode/www`
+
+Open `http://localhost:9999/`. To stop and remove the containers:
 
 ```sh
 docker compose -f mycode/docker-compose.yaml down
 ```
 
-The WordPress database configuration is in
-[`mycode/wp-config.php`](./mycode/wp-config.php). The setup includes demo
-database credentials; replace them before using this example outside local
-development.
+The WordPress database settings are in
+[`mycode/wp-config.php`](./mycode/wp-config.php). The example credentials are
+for local development only.
 
-### Example 2: PHP site on Apache and MySQL
+## Quick start: PHP site stack
 
-[`mycode1/docker-compose.yaml`](./mycode1/docker-compose.yaml) creates its own
-`my-network` bridge network and starts:
-
-- PHP-FPM with the site files mounted at `/home/sites`
-- Apache with the same site volume
-- MySQL 8.0.33 on host port `3307`
+The [`mycode1/docker-compose.yaml`](./mycode1/docker-compose.yaml) stack creates
+its own `my-network` network and runs MySQL on host port `3307`:
 
 ```sh
 docker compose -f mycode1/docker-compose.yaml up -d --build
 ```
 
-Open `http://localhost:9999/`. Database details and the PHP test files are
-available in [`mycode1/`](./mycode1).
+Open `http://localhost:9999/`. The PHP site files are under
+[`mycode1/sites/site1/`](./mycode1/sites/site1). Stop the stack with:
 
 ```sh
 docker compose -f mycode1/docker-compose.yaml down
 ```
 
-## Docker command reference
+Do not run both Compose stacks at the same time unless you change the Apache
+host port, because both use host port `9999`.
 
-[`Docker.txt`](./Docker.txt) includes exercises for:
+## Compose operations
 
-- Pulling, listing, tagging, saving, loading, and removing images
-- Starting, stopping, restarting, inspecting, and removing containers
-- Running commands inside containers and reading container logs
-- Host and container bind mounts, named volumes, and `--volumes-from`
-- Bridge networks, container discovery, port publishing, and gateway routing
-- PHP-FPM, Apache, MySQL, and WordPress configuration
-- Committing containers and building custom Docker images
-- Docker Compose `up`, `down`, and rebuild workflows
-
-Useful operational commands include:
+Run these commands from the repository root:
 
 ```sh
-docker ps -a
-docker images
-docker inspect c-php
-docker logs --tail 20 c-httpd
-docker logs -f c-php
-docker stats
-docker compose -f mycode/docker-compose.yaml up -d --build
+# Validate configuration
+docker compose -f mycode/docker-compose.yaml config
+docker compose -f mycode1/docker-compose.yaml config
+
+# List containers and services
+docker compose -f mycode/docker-compose.yaml ps
+docker compose -f mycode1/docker-compose.yaml ps
+
+# Follow or inspect logs
+docker compose -f mycode/docker-compose.yaml logs -f
+docker compose -f mycode1/docker-compose.yaml logs -f
+
+# Rebuild after Dockerfile or dependency changes
+docker compose -f mycode/docker-compose.yaml up -d --build --force-recreate
+docker compose -f mycode1/docker-compose.yaml up -d --build --force-recreate
+
+# Remove containers and isolated resources
 docker compose -f mycode/docker-compose.yaml down
-docker compose -f mycode/docker-compose.yaml down && \
-  docker compose -f mycode/docker-compose.yaml up -d --build
+docker compose -f mycode1/docker-compose.yaml down
 ```
 
-[`Docker.txt`](./Docker.txt) is a chronological command reference rather than a
-script. Several commands refer to existing containers, image IDs, local paths,
-or forwarded ports. Review and adapt commands such as `docker run`,
-`docker exec`, volume mounts, and network creation to your environment.
-
-[`network.md`](./network.md) documents Docker networking and includes both a
-current topology and an earlier inspection snapshot. Network names, IDs,
-subnets, and container addresses are environment-specific and may differ after
-containers or networks are recreated.
+Use `docker ps`, `docker logs`, `docker inspect`, and `docker stats` for
+container-level debugging.
 
 ## Docker image examples
 
-The [`mycode/myimage/`](./mycode/myimage) directory contains several image
-examples:
+The [`mycode/myimage/`](./mycode/myimage) directory contains:
 
-| Dockerfile | Base and purpose |
+| Dockerfile | Purpose |
 | --- | --- |
-| [`Dockerfile`](./mycode/myimage/Dockerfile) | Ubuntu 22.04 with Apache and common administration tools |
-| [`Dockerfile.centos`](./mycode/myimage/Dockerfile.centos) | Rocky Linux 9 with Apache, vim, htop, and network utilities |
-| [`Dockerfile.prod`](./mycode/myimage/Dockerfile.prod) | Rocky Linux 9 minimal production-style Apache image on port 8080 |
+| [`Dockerfile`](./mycode/myimage/Dockerfile) | Ubuntu 22.04 with Apache and admin tools |
+| [`Dockerfile.centos`](./mycode/myimage/Dockerfile.centos) | Rocky Linux 9 with Apache and network/admin tools |
+| [`Dockerfile.prod`](./mycode/myimage/Dockerfile.prod) | Rocky Linux 9 production-style Apache image on port 8080 |
 | [`Dockerfile.prod.Rocky`](./mycode/myimage/Dockerfile.prod.Rocky) | Rocky Linux 9 production example with SSL support |
 
 Build and run the Ubuntu image:
@@ -127,25 +126,41 @@ docker build -t myubuntuimage:v3 -f mycode/myimage/Dockerfile mycode/myimage
 docker run --rm -p 8080:80 myubuntuimage:v3
 ```
 
-Build and run the production-style Rocky Linux image:
+Build and run the production-style image:
 
 ```sh
 docker build -t myweb-prod:v1 -f mycode/myimage/Dockerfile.prod mycode/myimage
 docker run -d --name webserver-prod --restart unless-stopped -p 80:8080 myweb-prod:v1
 ```
 
-## Development container
+## Troubleshooting
 
-Open the repository in its configured VS Code development container if you want
-a consistent Docker CLI environment. The container setup is in
-[`.devcontainer/`](./.devcontainer).
+- **Port is already allocated:** stop the conflicting container or change the
+  host port in the selected Compose file.
+- **External network `www-net` is missing:** create it with the `docker network
+  create` command shown in the WordPress quick start.
+- **Apache returns a 403 or 404:** verify the bind-mounted files and Apache
+  configuration for the selected Compose example.
+- **PHP cannot connect to MySQL:** confirm both services are running and review
+  the database host, database name, user, and password.
+- **Container changes disappear:** use Compose build/recreate workflows or
+  Dockerfiles for persistent image changes. Bind-mounted source files remain on
+  the host.
+- **Compose starts stale code:** rebuild with `--no-cache` and recreate the
+  containers:
 
-## Local configuration and secrets
+  ```sh
+  docker compose -f mycode1/docker-compose.yaml build --no-cache
+  docker compose -f mycode1/docker-compose.yaml up -d --force-recreate
+  ```
 
-The `.gitignore` excludes local Docker data, Kubernetes kubeconfig and
-credential files, Terraform state and variable files, environment files, and
-common secret key formats.
+## Security and local configuration
 
-The Compose files contain example-only credentials. Do not reuse them in
-production or commit real passwords, tokens, kubeconfigs, `.tfvars`, or
-Terraform state.
+The Compose files contain demo credentials. Replace them before any deployment
+outside local development and never commit real passwords or tokens.
+
+The `.gitignore` excludes database directories, environment files, private keys,
+Kubernetes credentials, Terraform state, and Terraform variable files. The
+[`Docker.txt`](./Docker.txt) command log is instructional and contains
+environment-specific container IDs and host paths; review commands before
+running them.
