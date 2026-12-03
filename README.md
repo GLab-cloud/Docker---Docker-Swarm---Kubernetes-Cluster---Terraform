@@ -1,7 +1,7 @@
 # Docker, Docker Swarm, Kubernetes, and Terraform
 
 A hands-on Docker workspace covering images, containers, volumes, networks,
-Apache, PHP-FPM, MySQL, WordPress, Compose, and custom Dockerfiles. The
+Apache, Joomla 6.2.1, PHP-FPM 8.3, MySQL 8.0.33, WordPress, Compose, and custom Dockerfiles. The
 `Docker.txt` command log also records Docker and orchestration experiments.
 
 > This is a learning repository. Docker Swarm and Kubernetes manifests and
@@ -14,7 +14,7 @@ Apache, PHP-FPM, MySQL, WordPress, Compose, and custom Dockerfiles. The
 | [`Docker.txt`](./Docker.txt) | Chronological Docker command reference |
 | [`network.md`](./network.md) | Docker network notes and topology snapshots |
 | [`mycode/`](./mycode) | WordPress stack: Apache, PHP-FPM, MySQL, and WordPress |
-| [`mycode1/`](./mycode1) | PHP site stack: Apache, PHP-FPM, MySQL, and site files |
+| [`mycode1/`](./mycode1) | Joomla 6.2.1 stack: Apache, PHP-FPM 8.3, MySQL 8.0.33, and Joomla CMS |
 | [`mycode/myimage/`](./mycode/myimage) | Ubuntu and Rocky Linux Dockerfile examples |
 | [`data/`](./data) | Sample bind-mount content |
 | [`.devcontainer/`](./.devcontainer) | VS Code development-container configuration |
@@ -60,17 +60,19 @@ The WordPress database settings are in
 [`mycode/wp-config.php`](./mycode/wp-config.php). The example credentials are
 for local development only.
 
-## Quick start: PHP site stack
+## Quick start: Joomla CMS stack
 
 The [`mycode1/docker-compose.yaml`](./mycode1/docker-compose.yaml) stack creates
-its own `my-network` network and runs MySQL on host port `3307`:
+its own `my-network` network and runs Joomla 6.2.1 with PHP-FPM 8.3 and MySQL
+8.0.33 on host port `3307`:
 
 ```sh
 docker compose -f mycode1/docker-compose.yaml up -d --build
 ```
 
-Open `http://localhost:9999/`. The PHP site files are under
-[`mycode1/sites/site1/`](./mycode1/sites/site1). Stop the stack with:
+Open `http://localhost:9999/` for Joomla or
+`http://localhost:9999/administrator/` for the administrator panel. The Joomla
+files are under [`mycode1/sites/site1/`](./mycode1/sites/site1). Stop the stack with:
 
 ```sh
 docker compose -f mycode1/docker-compose.yaml down

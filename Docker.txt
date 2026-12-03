@@ -244,3 +244,7 @@ docker-compose exec my-php bash
 docker-compose exec my-php ls
 docker-compose logs my-php my-mysql my-httpd
 docker-compose logs
+# MS SQL Server - Linux
+docker pull mcr.microsoft.com/mssql/server:2017-latest
+docker volume create mssql
+docker run --name sqlserver -p 1433:1433 -v mssql:/var/opt/mssql -e SA_PASSWORD=Password123 -e ACCEPT_EULA=Y mcr.microsoft.com/mssql/server:2017-latest
