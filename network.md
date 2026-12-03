@@ -1,25 +1,91 @@
 # Docker network inspection
 
-## Current Compose gateway
+Live snapshot from 3 December 2026.
 
-The current Compose stack uses the `mycode_www-net` bridge network (logical
-Compose name `www-net`) with gateway `172.20.0.1`. The three application
-containers are attached to this network:
+## Current Docker networks
+
+| Network | Driver | Subnet | Gateway | Attached containers |
+| --- | --- | --- | --- | --- |
+| `bridge` | bridge | `172.17.0.0/16` | `172.17.0.1` | `sqlserver` |
+| `mycode1_my-network` | bridge | `172.18.0.0/16` | `172.18.0.1` | `c-httpd1`, `mysql-product`, `php-product` |
+| `host` | host | - | - | None |
+| `none` | null | - | - | None |
+
+The Joomla Compose network is named `mycode1_my-network`; its logical Compose
+network name is `my-network`.
+
+## Joomla network
 
 ```text
-mycode_www-net (172.20.0.0/16; gateway 172.20.0.1)
-  c-mysql  172.20.0.2   published port 3306
-  c-php    172.20.0.3   published port 9000; PHP-FPM listens on all interfaces
-  c-httpd  172.20.0.4   host ports 9999->80 and 443->443
-
-Apache -> 172.20.0.1:9000 -> PHP-FPM
-WordPress -> 172.20.0.1:3306 -> MySQL
+Docker host
+|
++-- mycode1_my-network (bridge)
+|     subnet: 172.18.0.0/16
+|     gateway: 172.18.0.1
+|
+|     c-httpd1       172.18.0.2
+|       image: httpd:latest
+|       host ports: 9999->80, 443->443
+|
+|     mysql-product  172.18.0.3
+|       image: mysql:8.0.33
+|       host port: 3307->3306
+|
+|     php-product    172.18.0.4
+|       image: mycode1-my-php
+|       host port: 9000->9000
+|
++-- Apache -> php-product:9000 -> PHP-FPM
++-- Joomla -> mysql-product:3306 -> MySQL
 ```
 
-Compose pins the subnet and gateway in `mycode/docker-compose.yaml`. The
-published ports are required for these gateway routes.
+Joomla, PHP-FPM, and Apache use the Compose service names for
+container-to-container communication:
 
-## Earlier Docker network inspection
+```text
+MySQL host:     mysql-product:3306
+MySQL host port: localhost:3307
+PHP-FPM host:   php-product:9000
+Apache host:    c-httpd1:80 or c-httpd1:443
+```
+
+The Joomla application directory is mounted into `php-product` and `c-httpd1`
+from `mycode1/sites`.
+
+## Default bridge network
+
+```text
+bridge (172.17.0.0/16; gateway 172.17.0.1)
+  sqlserver  172.17.0.2
+  host port  1433
+```
+
+## Current host port map
+
+| Host port | Container | Container port | Purpose |
+| --- | --- | --- | --- |
+| `9999` | `c-httpd1` | `80` | Joomla HTTP |
+| `443` | `c-httpd1` | `443` | Joomla HTTPS listener |
+| `3307` | `mysql-product` | `3306` | Joomla MySQL |
+| `9000` | `php-product` | `9000` | Joomla PHP-FPM |
+| `1433` | `sqlserver` | `1433` | Microsoft SQL Server |
+
+The WordPress containers `c-mysql`, `c-php`, and `c-httpd` and the external
+`www-net` network are not running in this snapshot.
+
+## Refresh the live topology
+
+```sh
+docker network ls
+docker ps --format 'table {{.Names}}	{{.Networks}}	{{.Ports}}'
+docker network inspect mycode1_my-network
+docker network inspect bridge
+```
+
+IP addresses and network IDs are environment-specific and may change after
+Docker or Compose recreates a network or container.
+
+## Historical Docker network inspection
 
 Command used:
 
