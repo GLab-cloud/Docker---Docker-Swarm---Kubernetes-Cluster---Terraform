@@ -6,5 +6,5 @@
 - `-e SA_PASSWORD=Password123`
 - `-e ACCEPT_EULA=Y`
 # SQLCMD
-- sqlcmd: (/opt/mssql-tools/bin/sqlcmd)
+- sqlcmd: (/opt/mssql-tools/bin/)
 - `sqlcmd -S host -U user -P password`
