@@ -255,3 +255,5 @@ select name from master.dbo.sysdatabases
 go
 1> create database abc
 2>go
+#Azure Data Studio - MSSQL database management-oriented default keybindings for the SQL Server (mssql) extension
+docker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -U SA -P Password123 < test.sql
