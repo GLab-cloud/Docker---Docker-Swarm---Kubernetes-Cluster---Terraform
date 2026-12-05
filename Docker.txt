@@ -257,3 +257,9 @@ go
 2>go
 #Azure Data Studio - MSSQL database management-oriented default keybindings for the SQL Server (mssql) extension
 docker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -U SA -P Password123 < test.sql
+# Start the AWS Emulator
+# AWS does not publish a prebuilt container image. You build one from a short Dockerfile
+# docker build --build-arg EMULATOR_ARCH=aarch64 -t aws-emulator .
+docker run --rm aws-emulator -v
+docker build --build-arg EMULATOR_ARCH=x86_64 -t aws-em
+ulator .
