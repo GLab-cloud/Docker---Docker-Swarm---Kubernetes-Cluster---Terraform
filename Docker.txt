@@ -263,3 +263,4 @@ docker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -U SA -P Password123 < test
 docker run --rm aws-emulator -v
 docker build --build-arg EMULATOR_ARCH=x86_64 -t aws-em
 ulator .
+df -h /
