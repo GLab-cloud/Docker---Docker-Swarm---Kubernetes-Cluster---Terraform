@@ -264,3 +264,8 @@ docker run --rm aws-emulator -v
 docker build --build-arg EMULATOR_ARCH=x86_64 -t aws-em
 ulator .
 df -h /
+# HAProxy
+docker run -d --name my-haproxy \
+  -v $(pwd)/HaProxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro \
+  -p 8080:80 -p 443:443 \
+  haproxy:latest
