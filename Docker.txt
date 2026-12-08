@@ -269,3 +269,4 @@ docker run -d --name my-haproxy \
   -v $(pwd)/HaProxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro \
   -p 8080:80 -p 443:443 \
   haproxy:latest
+docker restart my-haproxy
