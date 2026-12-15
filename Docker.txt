@@ -270,3 +270,50 @@ docker run -d --name my-haproxy \
   -p 8080:80 -p 443:443 \
   haproxy:latest
 docker restart my-haproxy
+# Docker-machine
+docker-machine ls
+docker context ls
+
+docker network create swarm-net
+docker run -d --privileged --name manager1 --hostname manager1 \
+  --network swarm-net -p 23751:2375 \
+  -e DOCKER_TLS_CERTDIR="" docker:dind
+docker run -d --privileged --name worker1 --hostname worker1 \
+  --network swarm-net -p 23752:2375 \
+  -e DOCKER_TLS_CERTDIR="" docker:dind
+docker run -d --privileged --name worker2 --hostname worker2 \
+  --network swarm-net -p 23753:2375 \
+  -e DOCKER_TLS_CERTDIR="" docker:dind
+docker context create manager1 --docker "host=tcp://localhost:23751"
+docker context create worker1 --docker "host=tcp://localhost:23752"
+docker context create worker2 --docker "host=tcp://localhost:23753"
+docker context lsdocker context use manager1
+docker swarm init
+# Docker Swarm
+docker swarm join --token SWMTKN-1-55jrgn8j5m9o7ittynypzw3u1mu5kienxi4vv4hgjg005vki7s-bhxlbeb9vb04rkfaqgoyp4ti6 172.18.0.2:2377
+docker context use worker1
+# 1. Quay về máy gốc Codespaces để nối mạng (đề phòng lúc tạo chưa nối)
+docker context use default
+docker network connect swarm-net manager1 2>/dev/null || true
+docker network connect swarm-net worker1 2>/dev/null || true
+docker network connect swarm-net worker2 2>/dev/null || true
+
+# 2. Chuyển sang manager1, reset Swarm cũ và khởi tạo lại với eth0
+docker context use manager1
+docker swarm leave --force 2>/dev/null || true
+docker swarm init --advertise-addr eth0
+docker swarm join --token SWMTKN-1-0pvd8ht1ggdvmfgwmrsd6z2mdmjopruh81wv7rp39616cwhm02-a5delm1xlw8yn38u6r926wwsp 172.18.0.2:2377
+docker swarm leave --force
+docker inspect -f '{{(index .NetworkSettings.Networks "swarm-net").IPAddress}}' manager1
+
+docker context use manager1
+docker swarm leave --force 2>/dev/null || true
+docker swarm init --advertise-addr 172.18.0.2
+docker swarm join --token SWMTKN-1-0qycf81th9lyhsk1v0gpzi8hkg9rmf5x2kytjzth1i1y8jv4iq-7yl9oj3ekbygg8w8sn8hvkad0 172.18.0.2:2377
+docker context use worker1
+docker swarm leave --force 2>/dev/null || true
+docker context use default
+docker rm -f manager1 worker1 worker2
+docker context rm manager1 worker1 worker2
+docker system prune -a --volumes -f
+# https://labs.play-with-docker.com/
