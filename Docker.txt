@@ -335,3 +335,18 @@ vps2 -> docker swarm join --token SWMTKN-1-566vofdtuc8kud1hsbgdh7oculijsmbiuakt5
 vps3 -> docker swarm join --token SWMTKN-1-566vofdtuc8kud1hsbgdh7oculijsmbiuakt5k8rr8f369ufys-7szikpxroochho46dt5jqcqmp 172.18.0.2:2377
 docker node ls
 docker node inspect vps2 --pretty
+docker run -d --privileged --name vps1 --hostname vps1 --network vps-net -e DOCKER_TLS_CERTDIR="" -p 8080:80 docker:27-dind
+docker run -d --privileged --name vps2 --hostname vps2 --network vps-net -e DOCKER_TLS_CERTDIR="" docker:27-dind
+docker run -d --privileged --name vps3 --hostname vps3 --network vps-net -e DOCKER_TLS_CERTDIR="" docker:27-dind
+docker rm -f vps1 vps2 vps3
+docker run -d --privileged --name vps1 --hostname vps1 --network vps-net -e DOCKER_TLS_CERTDIR="" -p 8080:80 docker:27-dind
+docker run -d --privileged --name vps2 --hostname vps2 --network vps-net -e DOCKER_TLS_CERTDIR="" docker:27-dind
+docker run -d --privileged --name vps3 --hostname vps3 --network vps-net -e DOCKER_TLS_CERTDIR="" docker:27-dind
+# Docker Swarm info
+docker info
+docker node ls
+docker swarm join-token worker
+docker swarm join --token SWMTKN-1-35bizgo67pg2ll2ldkdpyili14z0m13d09wf74dtoqshlih2t0-80l1apb589pn1j08cmyiharst 172.18.0.2:2377
+docker swarm leave
+docker node rm --id
+docker stop vps3
