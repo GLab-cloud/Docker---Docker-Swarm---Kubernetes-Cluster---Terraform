@@ -1,4 +1,11 @@
 #!/bin/bash
+echo 'GITHUB_TOKEN="ghp__"' > .env
+# Automatically load GITHUB_TOKEN from .env if the file exists
+if [ -f .env ]; then
+    export $(grep -v '^#' .env | xargs)
+    git remote set-url origin "https://GLab-cloud:${GITHUB_TOKEN}@https://github.com"
+    echo "-> Get Token from .env successfully!"
+fi
 
 echo "=== 1. CONFIGURE GIT & UPDATE REPOSITORY ==="
 git config --global user.name "GLab-cloud"
