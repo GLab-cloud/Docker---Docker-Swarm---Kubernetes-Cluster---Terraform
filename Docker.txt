@@ -350,3 +350,10 @@ docker swarm join --token SWMTKN-1-35bizgo67pg2ll2ldkdpyili14z0m13d09wf74dtoqshl
 docker swarm leave
 docker node rm --id
 docker stop vps3
+# Docker Swarm Services
+apt install nodejs
+docker service ls
+apt-get update && apt-get install -y nodejs npm
+docker login -u trung280584
+docker build -t trung280584/swarm-node:v1 .
+docker push trung280584/swarm-node:v1

@@ -12,6 +12,7 @@ db_data/
 mycode/db 
 mycode/www
 **/db/
+node_modules/
 
 # ====================================================================
 # KUBERNETES & HELM
