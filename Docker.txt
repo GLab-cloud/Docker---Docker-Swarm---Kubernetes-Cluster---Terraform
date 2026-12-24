@@ -379,3 +379,11 @@ docker network create --driver overlay --attachable swarm-overlay
 docker service create --replicas 5 --network swarm-overlay --endpoint-mode dnsrr --name testservice trung280584/swarm-node:node_v1
 docker service ps testservice
 docker run --rm --network swarm-overlay alpine/curl sh -c 'for i in 1 2 3 4 5 6 7 8 9 10; do curl -s http://testservice:8085; echo ""; done'
+sudo apt-get update -qq && sudo apt-get install -y -qq ethtool
+for iface in $(ip -o link show | awk -F': ' '{print $2}' | cut -d'@' -f1); do
+  sudo ethtool -K $iface tx off 2>/dev/null
+done
+for node in vps1 vps2 vps3; do
+  docker exec $node sh -c 'for iface in $(ip -o link show | awk -F": " "{print \$2}" | cut -d"@" -f1); do ethtool -K $iface tx off 2>/dev/null; done'
+done
+
