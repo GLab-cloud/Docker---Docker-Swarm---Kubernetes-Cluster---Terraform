@@ -355,5 +355,11 @@ apt install nodejs
 docker service ls
 apt-get update && apt-get install -y nodejs npm
 docker login -u trung280584
+# 3 images node.js, dotnet, PHP
 docker build -t trung280584/swarm-node:v1 .
 docker push trung280584/swarm-node:v1
+docker build -t trung280584/swarm-node:dotnet_v1 .
+docker push trung280584/swarm-node:dotnet_v1
+php -S 0.0.0.0:8085 index.php
+doker build -t trung280584/swarm-node:php_v1 .
+docker push trung280584/swarm-node:php_v1
