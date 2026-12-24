@@ -356,8 +356,8 @@ docker service ls
 apt-get update && apt-get install -y nodejs npm
 docker login -u trung280584
 # 3 images node.js, dotnet, PHP
-docker build -t trung280584/swarm-node:v1 .
-docker push trung280584/swarm-node:v1
+docker build -t trung280584/swarm-node:node_v1 .
+docker push trung280584/swarm-node:node_v1
 docker build -t trung280584/swarm-node:dotnet_v1 .
 docker push trung280584/swarm-node:dotnet_v1
 php -S 0.0.0.0:8085 index.php
@@ -365,3 +365,17 @@ doker build -t trung280584/swarm-node:php_v1 .
 docker push trung280584/swarm-node:php_v1
 docker run -d -p 8085:8085 trung280584/swarm-node:php_v1
 docker run -it --entrypoint bash trung280584/swarm-node:php_v1
+# Create services
+->vps1: docker service create --replicas 5 -p 8085:8085 --name testservice trung280584/swarm-node:node_v1
+        docker service ps testservice
+        # test load balancing giữa replicas
+        apk add --no-cache curl && curl localhost:8085
+        curl localhost:8085 / wget -qO- localhost:8085
+        for i in 1 2 3 4 5; do wget -qO- localhost:8085; echo ""; done
+docker service rm testservice
+docker service create --mode global --publish published=8085,target=8085,mode=host --name testservice trung280584/swarm-node:node_v1
+docker service rm testservice
+docker network create --driver overlay --attachable swarm-overlay
+docker service create --replicas 5 --network swarm-overlay --endpoint-mode dnsrr --name testservice trung280584/swarm-node:node_v1
+docker service ps testservice
+docker run --rm --network swarm-overlay alpine/curl sh -c 'for i in 1 2 3 4 5 6 7 8 9 10; do curl -s http://testservice:8085; echo ""; done'
