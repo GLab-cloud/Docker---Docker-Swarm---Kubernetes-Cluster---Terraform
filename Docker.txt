@@ -363,3 +363,5 @@ docker push trung280584/swarm-node:dotnet_v1
 php -S 0.0.0.0:8085 index.php
 doker build -t trung280584/swarm-node:php_v1 .
 docker push trung280584/swarm-node:php_v1
+docker run -d -p 8085:8085 trung280584/swarm-node:php_v1
+docker run -it --entrypoint bash trung280584/swarm-node:php_v1
