@@ -1,20 +1,33 @@
 version: "3.8"
+
 services:
   dotnet-service:
     image: trung280584/swarm-node:dotnet_v1
     ports:
       - "8081:8085"
+    networks:
+      - swarm-net
     deploy:
       replicas: 2
+
   php-service:
     image: trung280584/swarm-node:php_v1
     ports:
       - "8082:8085"
+    networks:
+      - swarm-net
     deploy:
       replicas: 2
+
   node-service:
     image: trung280584/swarm-node:node_v1
     ports:
       - "8083:8085"
+    networks:
+      - swarm-net
     deploy:
       replicas: 2
+
+networks:
+  swarm-net:
+    driver: overlay
