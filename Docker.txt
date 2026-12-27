@@ -376,7 +376,6 @@ docker service rm testservice
 docker service create --mode global --publish published=8085,target=8085,mode=host --name testservice trung280584/swarm-node:node_v1
 docker service rm testservice
 docker network create --driver overlay --attachable swarm-overlay
-docker service create --replicas 5 --network swarm-overlay --endpoint-mode dnsrr --name testservice trung280584/swarm-node:node_v1
 docker service ps testservice
 docker run --rm --network swarm-overlay alpine/curl sh -c 'for i in 1 2 3 4 5 6 7 8 9 10; do curl -s http://testservice:8085; echo ""; done'
 sudo apt-get update -qq && sudo apt-get install -y -qq ethtool
@@ -387,3 +386,19 @@ for node in vps1 vps2 vps3; do
   docker exec $node sh -c 'for iface in $(ip -o link show | awk -F": " "{print \$2}" | cut -d"@" -f1); do ethtool -K $iface tx off 2>/dev/null; done'
 done
 
+docker service create --replicas 5 -p 8085:8085 --network swarm-overlay --endpoint-mode dnsrr --name testservice trung280584/swarm-node:node_v1
+docker logs testservice
+docker stats
+# Scale, update service
+docker network create --driver overlay swarm-overlay
+docker service create --replicas 5 -p 8085:8085 --network swarm-overlay --name testservice trung280584/swarm-node:node_v1
+docker stats
+docker service scale testservice=10
+docker service scale testservice=3
+docker service scale testservice=1=20
+docker service update --image trung280584/swarm-node:dotnet_v1 testservice
+apt update && apt install -y socat
+socat TCP-LISTEN:8085,fork TCP:172.18.0.2:8085 &
+docker service update --limit-cpu 0.5 testservice
+docker service update --limit-memory 100MB testservice
+# Docker stack
