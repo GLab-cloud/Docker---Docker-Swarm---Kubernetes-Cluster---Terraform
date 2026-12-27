@@ -82,4 +82,12 @@ docker exec vps2 docker stats --no-stream
 echo "--- STATS ON VPS3 ---"
 docker exec vps3 docker stats --no-stream
 
+echo "=== 9. TEST LOAD BALANCING (20 REQUESTS ON PORT 8085) ==="
+sleep 3
+for i in $(seq 1 20); do
+    echo -n "Req $i: "
+    curl -s http://localhost:8085
+    echo ""
+done
+
 echo "DONE! Access port 8085 or run 'docker exec -it vps1 sh' to continue."
