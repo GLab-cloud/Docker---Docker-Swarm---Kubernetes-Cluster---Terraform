@@ -402,3 +402,9 @@ socat TCP-LISTEN:8085,fork TCP:172.18.0.2:8085 &
 docker service update --limit-cpu 0.5 testservice
 docker service update --limit-memory 100MB testservice
 # Docker stack
+docker cp docker-compose.yml vps1:/home/
+docker exec -it vps1 sh
+cd /home
+docker stack deploy --compose-file docker-compose.yml techstack
+docker stack ls
+docker stack services techstack
