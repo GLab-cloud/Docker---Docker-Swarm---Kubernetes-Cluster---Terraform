@@ -408,3 +408,10 @@ cd /home
 docker stack deploy --compose-file docker-compose.yml techstack
 docker stack ls
 docker stack services techstack
+# Docker Swarm overlay network
+docker network ls
+docker inspect -f '{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' vps1 vps2 vps3
+docker service create --replicas 3 --name myservices busybox top
+docker service create --replicas 3 --name myservices_ingress -p 8888:80 busybox top
+docker ps
+docker inspect id
