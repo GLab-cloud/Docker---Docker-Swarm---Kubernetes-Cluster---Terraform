@@ -1,11 +1,12 @@
 # Docker, Docker Swarm, Kubernetes, and Terraform
 
 A hands-on Docker workspace covering images, containers, volumes, networks,
-Apache, Joomla 6.2.1, PHP-FPM 8.3, MySQL 8.0.33, WordPress, Compose, and custom Dockerfiles. The
-`Docker.txt` command log also records Docker and orchestration experiments.
+Apache, Joomla 6.2.1, PHP-FPM, MySQL 8.0.33, WordPress, Compose, Docker Swarm,
+and custom Dockerfiles. The `Docker.txt` command log also records Docker and
+orchestration experiments.
 
-> This is a learning repository. Docker Swarm and Kubernetes manifests and
-> Terraform configuration are not included at present.
+> This is a learning repository. Kubernetes manifests and Terraform
+> configuration are not included at present.
 
 ## Repository layout
 
@@ -16,6 +17,8 @@ Apache, Joomla 6.2.1, PHP-FPM 8.3, MySQL 8.0.33, WordPress, Compose, and custom 
 | [`mycode/`](./mycode) | WordPress stack: Apache, PHP-FPM, MySQL, and WordPress |
 | [`mycode1/`](./mycode1) | Joomla 6.2.1 stack: Apache, PHP-FPM 8.3, MySQL 8.0.33, and Joomla CMS |
 | [`mycode/myimage/`](./mycode/myimage) | Ubuntu and Rocky Linux Dockerfile examples |
+| [`Docker Swarm/`](./Docker%20Swarm) | Three-node Docker-in-Docker Swarm lab, stack services, and load-balancing test |
+| [`Docker Swarm/SwarmTest/`](./Docker%20Swarm/SwarmTest) | Node.js, PHP, and .NET service examples with Swarm resource limits |
 | [`data/`](./data) | Sample bind-mount content |
 | [`.devcontainer/`](./.devcontainer) | VS Code development-container configuration |
 
@@ -109,6 +112,57 @@ docker compose -f mycode1/docker-compose.yaml down
 
 Use `docker ps`, `docker logs`, `docker inspect`, and `docker stats` for
 container-level debugging.
+
+## Docker Swarm lab
+
+The [`Docker Swarm/Script.sh`](./Docker%20Swarm/Script.sh) script creates three
+privileged Docker-in-Docker containers (`vps1`, `vps2`, and `vps3`), joins them
+into a Swarm cluster, creates an overlay network, deploys `testservice`, applies
+resource limits, and sends 20 HTTP requests to verify load balancing.
+
+Run it from a Docker host that has the required privileges:
+
+```sh
+bash "Docker Swarm/Script.sh"
+```
+
+The script maps host port `8085` to the service and also exposes the Docker
+daemon ports used for the three local nodes. Access the load-balanced service:
+
+```sh
+curl http://localhost:8085
+```
+
+Inspect and manage the cluster from the manager:
+
+```sh
+docker exec vps1 docker node ls
+docker exec vps1 docker service ls
+docker exec vps1 docker service ps testservice
+docker exec vps1 docker service scale testservice=20
+docker exec vps1 docker service update --limit-cpu 0.5 --limit-memory 100MB testservice
+```
+
+### Swarm service examples
+
+The [`Docker Swarm/SwarmTest/docker-compose.yml`](./Docker%20Swarm/SwarmTest/docker-compose.yml)
+defines three independent services on an overlay network:
+
+| Service | Image | Host port | Replicas |
+| --- | --- | --- | --- |
+| `dotnet-service` | `trung280584/swarm-node:dotnet_v1` | `8081` | 3 |
+| `php-service` | `trung280584/swarm-node:php_v1` | `8082` | 3 |
+| `node-service` | `trung280584/swarm-node:node_v1` | `8083` | 3 |
+
+The example applications listen on port `8085` and return their container
+hostname, making replica distribution easy to observe. Deploy the stack to an
+initialized Swarm:
+
+```sh
+docker stack deploy -c "Docker Swarm/SwarmTest/docker-compose.yml" swarm-test
+docker stack services swarm-test
+docker stack ps swarm-test
+```
 
 ## Docker image examples
 
