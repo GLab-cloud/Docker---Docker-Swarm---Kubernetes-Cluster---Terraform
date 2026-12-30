@@ -415,3 +415,15 @@ docker service create --replicas 3 --name myservices busybox top
 docker service create --replicas 3 --name myservices_ingress -p 8888:80 busybox top
 docker ps
 docker inspect id
+docker inspect -f '{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' ingress)
+docker inspect -f '{{.Name}} - {{with index .NetworkSettings.Networks "ingress"}}{{.IPAddress}}{{end}}' $(docker ps -q --filter "name=myservices_ingress")
+docker service ps myservices_ingress
+->root@ubuntu
+for node in vps1 vps2 vps3; do
+  echo "--- Node: $node ---"
+  docker exec $node sh -c 'docker inspect -f "{{.Name}} - {{with index .NetworkSettings.Networks \"ingress\"}}{{.IPAddress}}{{end}}" $(docker ps -q --filter "name=myservices_ingress")' 2>/dev/null
+done
+
+docker exec -it vps2 sh -> docker exec -t 41aab sh-> ping 
+docker network create -d overlay my-overlay
+docker service create --replicas 3 --name myservices_overlay --network my-overlay busybox top
