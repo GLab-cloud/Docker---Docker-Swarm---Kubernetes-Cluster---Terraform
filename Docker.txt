@@ -427,3 +427,6 @@ done
 docker exec -it vps2 sh -> docker exec -t 41aab sh-> ping 
 docker network create -d overlay my-overlay
 docker service create --replicas 3 --name myservices_overlay --network my-overlay busybox top
+docker exec -it myservices_overlay.1.y1ycq364z3yl40j7cd0pge8om sh
+/ # ping -c 4 10.0.3.4
+/ # ping -c 4 10.0.3.5
