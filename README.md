@@ -15,11 +15,16 @@ orchestration experiments.
 | [`Docker.txt`](./Docker.txt) | Chronological Docker command reference |
 | [`network.md`](./network.md) | Docker network notes and topology snapshots |
 | [`mycode/`](./mycode) | WordPress stack: Apache, PHP-FPM, MySQL, and WordPress |
+| [`mycode/1.yaml`](./mycode/1.yaml) | Sample YAML data |
 | [`mycode1/`](./mycode1) | Joomla 6.2.1 stack: Apache, PHP-FPM 8.3, MySQL 8.0.33, and Joomla CMS |
 | [`mycode/myimage/`](./mycode/myimage) | Ubuntu and Rocky Linux Dockerfile examples |
 | [`Docker Swarm/`](./Docker%20Swarm) | Three-node Docker-in-Docker Swarm lab, stack services, and load-balancing test |
 | [`Docker Swarm/SwarmTest/`](./Docker%20Swarm/SwarmTest) | Node.js, PHP, and .NET service examples with Swarm resource limits |
-| [`data/`](./data) | Sample bind-mount content |
+| [`AWS Emulator/Dockerfile`](./AWS%20Emulator/Dockerfile) | Amazon Linux 2023 container image for the AWS Emulator |
+| [`HaProxy/haproxy.cfg`](./HaProxy/haproxy.cfg) | HAProxy HTTP host routing and TLS SNI lab configuration |
+| [`SQL Server Linux/test.sql`](./SQL%20Server%20Linux/test.sql) | SQL Server database and table CRUD exercises |
+| [`SQLServer.md`](./SQLServer.md) | SQL Server 2017 container and SQLCMD notes |
+| [`sqlserver/sqlserver.sqlproj`](./sqlserver/sqlserver.sqlproj) | SQL Server Data Tools project definition |
 | [`.devcontainer/`](./.devcontainer) | VS Code development-container configuration |
 
 ## Prerequisites
@@ -27,7 +32,8 @@ orchestration experiments.
 - Docker Engine or Docker Desktop
 - Docker Compose v2 (`docker compose`)
 - A Linux shell or the included VS Code development container
-- Free host ports `9999`, `443`, `9000`, `3306`, or `3307` as required
+- Free host ports `80`, `443`, `9999`, `9000`, `9297`, `1433`, `3306`, or
+  `3307` as required
 
 Check Docker before starting:
 
@@ -189,6 +195,39 @@ docker build -t myweb-prod:v1 -f mycode/myimage/Dockerfile.prod mycode/myimage
 docker run -d --name webserver-prod --restart unless-stopped -p 80:8080 myweb-prod:v1
 ```
 
+## Additional infrastructure and database labs
+
+### AWS Emulator container
+
+The [`AWS Emulator/Dockerfile`](./AWS%20Emulator/Dockerfile) builds an
+Amazon Linux 2023 image, downloads the emulator RPM during the build, and
+exposes port `9297`. The architecture defaults to `x86_64` and can be
+overridden with `EMULATOR_ARCH`:
+
+```sh
+docker build --build-arg EMULATOR_ARCH=x86_64 \
+  -t aws-emulator -f "AWS Emulator/Dockerfile" .
+docker run --rm -p 127.0.0.1:9297:9297 aws-emulator
+```
+
+Check the vendor's documentation for package access and runtime requirements.
+
+### HAProxy routing example
+
+[`HaProxy/haproxy.cfg`](./HaProxy/haproxy.cfg) demonstrates HTTP host-based
+routing on port `80`, TLS SNI routing on port `443`, and a stats endpoint.
+Review the sample hostnames, backend targets, and stats authentication before
+using the configuration; replace demo credentials and do not expose it as-is.
+
+### SQL Server lab
+
+[`SQLServer.md`](./SQLServer.md) contains SQL Server 2017 container and
+SQLCMD notes. The
+[`SQL Server Linux/test.sql`](./SQL%20Server%20Linux/test.sql) script walks
+through creating a database and table, inserting sample rows, and running
+select, update, and delete statements. The `sqlserver/` directory contains a
+SQL Server Data Tools project definition.
+
 ## Troubleshooting
 
 - **Port is already allocated:** stop the conflicting container or change the
@@ -212,8 +251,10 @@ docker run -d --name webserver-prod --restart unless-stopped -p 80:8080 myweb-pr
 
 ## Security and local configuration
 
-The Compose files contain demo credentials. Replace them before any deployment
-outside local development and never commit real passwords or tokens.
+The Compose files and SQL Server notes contain demo credentials. The HAProxy
+configuration also has sample stats authentication. Replace these before any
+deployment outside local development and never commit real passwords or
+tokens.
 
 The `.gitignore` excludes database directories, environment files, private keys,
 Kubernetes credentials, Terraform state, and Terraform variable files. The
